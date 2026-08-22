@@ -1,0 +1,160 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-sans: 'Sora', ui-sans-serif, system-ui;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+body {
+  @apply bg-surface-light text-slate-800 antialiased;
+}
+
+html.dark body {
+  @apply bg-surface-dark text-slate-100;
+}
+
+.card {
+  @apply bg-surface-card border border-slate-200/70 rounded-xl2 shadow-sm;
+}
+
+html.dark .card {
+  @apply bg-surface-darkcard border-white/10;
+}
+
+.card-hover {
+  @apply transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:border-aqua-300;
+}
+
+html.dark .card-hover:hover {
+  @apply border-aqua-600/60;
+}
+
+.btn-primary {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg bg-gradient-to-br from-aqua-500 to-aqua-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-all hover:from-aqua-400 hover:to-aqua-500 hover:shadow-md active:scale-[.98];
+}
+
+.btn-secondary {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:border-aqua-400 hover:text-aqua-700;
+}
+
+html.dark .btn-secondary {
+  @apply border-white/15 bg-white/5 text-slate-200 hover:border-aqua-500 hover:text-aqua-300;
+}
+
+.input {
+  @apply w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 outline-none transition-colors placeholder:text-slate-400 focus:border-aqua-500 focus:ring-2 focus:ring-aqua-200;
+}
+
+html.dark .input {
+  @apply border-white/15 bg-white/5 text-slate-100 placeholder:text-slate-500 focus:border-aqua-500 focus:ring-aqua-900;
+}
+
+.mc-command {
+  @apply flex items-center justify-between gap-3 rounded-lg border border-aqua-200 bg-aqua-50 px-4 py-3 font-mono text-sm text-aqua-800;
+}
+
+html.dark .mc-command {
+  @apply border-aqua-800/60 bg-aqua-950/40 text-aqua-300;
+}
+
+.crafting-grid {
+  background-image:
+    linear-gradient(rgba(60,201,218,0.16) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(60,201,218,0.16) 1px, transparent 1px);
+  background-size: 34px 34px;
+}
+
+.prose-wiki {
+  @apply max-w-none text-[0.975rem] leading-7 text-slate-700;
+}
+
+html.dark .prose-wiki {
+  @apply text-slate-300;
+}
+
+.prose-wiki h2 {
+  @apply mt-8 mb-3 text-xl font-semibold text-slate-900 scroll-mt-24;
+}
+
+html.dark .prose-wiki h2 {
+  @apply text-white;
+}
+
+.prose-wiki h3 {
+  @apply mt-6 mb-2 text-lg font-semibold text-slate-900 scroll-mt-24;
+}
+
+html.dark .prose-wiki h3 {
+  @apply text-white;
+}
+
+.prose-wiki p {
+  @apply mb-4;
+}
+
+.prose-wiki ul {
+  @apply mb-4 ml-5 list-disc space-y-1;
+}
+
+.prose-wiki ol {
+  @apply mb-4 ml-5 list-decimal space-y-1;
+}
+
+.prose-wiki a {
+  @apply text-aqua-600 underline decoration-aqua-300 underline-offset-2 hover:text-aqua-700;
+}
+
+.prose-wiki blockquote {
+  @apply border-l-4 border-aqua-400 bg-aqua-50/60 px-4 py-2 italic text-slate-600 rounded-r-lg;
+}
+
+html.dark .prose-wiki blockquote {
+  @apply bg-aqua-950/30 text-slate-400;
+}
+
+.prose-wiki code:not(.mc-command code) {
+  @apply rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[0.85em] text-aqua-700;
+}
+
+html.dark .prose-wiki code:not(.mc-command code) {
+  @apply bg-white/10 text-aqua-300;
+}
+
+.prose-wiki pre {
+  @apply mb-4 overflow-x-auto rounded-lg bg-slate-900 p-4 text-sm text-slate-100;
+}
+
+.prose-wiki table {
+  @apply mb-4 w-full border-collapse overflow-hidden rounded-lg text-sm;
+}
+
+.prose-wiki th {
+  @apply border border-slate-200 bg-slate-50 px-3 py-2 text-left font-semibold;
+}
+
+html.dark .prose-wiki th {
+  @apply border-white/10 bg-white/5;
+}
+
+.prose-wiki td {
+  @apply border border-slate-200 px-3 py-2;
+}
+
+html.dark .prose-wiki td {
+  @apply border-white/10;
+}
+
+.scrollbar-thin::-webkit-scrollbar {
+  width: 6px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  @apply rounded-full bg-aqua-300/60;
+}
