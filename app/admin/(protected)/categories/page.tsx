@@ -1,5 +1,7 @@
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
+import { CollapsibleReorder } from '@/components/admin/collapsible-reorder'
+import { reorderCategories } from '@/lib/actions/categories'
 
 export default async function CategoriesPage() {
   const supabase = createClient()
@@ -19,6 +21,11 @@ export default async function CategoriesPage() {
           + Vytvořit kategorii
         </Link>
       </div>
+
+      <CollapsibleReorder
+        items={(categories ?? []).map((c: any) => ({ id: c.id, label: `${c.icon || '📁'} ${c.name}` }))}
+        action={reorderCategories}
+      />
 
       <div className="card overflow-x-auto">
         <table className="w-full text-sm">

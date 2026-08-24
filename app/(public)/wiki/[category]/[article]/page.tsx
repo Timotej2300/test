@@ -1,10 +1,13 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import type { Metadata } from 'next'
-import { getArticle, getAdjacentArticles } from '@/lib/data'
+import { getArticle, getAdjacentArticles, getRelatedArticles } from '@/lib/data'
 import { Breadcrumbs } from '@/components/breadcrumbs'
 import { ArticleContent } from '@/components/article-content'
 import { TableOfContents } from '@/components/table-of-contents'
+import { TagChips } from '@/components/tag-chips'
+import { ArticleRating } from '@/components/article-rating'
+import { RelatedArticles } from '@/components/related-articles'
 import { formatDate } from '@/lib/utils'
 
 interface Props {
@@ -29,8 +32,9 @@ export default async function ArticlePage({ params }: Props) {
   const result = await getArticle(params.category, params.article)
   if (!result) notFound()
 
-  const { article, category } = result
+  const { article, category, tags } = result
   const { prev, next } = await getAdjacentArticles(category.id, article.sort_order)
+  const related = await getRelatedArticles(article.id, category.id, tags.map((t) => t.id))
 
   return (
     <div className="grid gap-8 xl:grid-cols-[1fr_260px]">
@@ -43,6 +47,11 @@ export default async function ArticlePage({ params }: Props) {
             <p className="mt-2 text-slate-500 dark:text-slate-400">{article.description}</p>
           )}
           <p className="mt-3 text-xs text-slate-400">Naposledy aktualizováno {formatDate(article.updated_at)}</p>
+          {tags.length > 0 && (
+            <div className="mt-4">
+              <TagChips tags={tags} />
+            </div>
+          )}
         </div>
 
         {article.image && (
@@ -55,7 +64,11 @@ export default async function ArticlePage({ params }: Props) {
 
         <ArticleContent content={article.content} />
 
-        <div className="mt-10 grid gap-3 border-t border-slate-200 pt-6 dark:border-white/10 sm:grid-cols-2">
+        <div className="mt-10">
+          <ArticleRating articleId={article.id} helpfulYes={article.helpful_yes} helpfulNo={article.helpful_no} />
+        </div>
+
+        <div className="mt-6 grid gap-3 border-t border-slate-200 pt-6 dark:border-white/10 sm:grid-cols-2">
           {prev ? (
             <Link href={`/wiki/${category.slug}/${prev.slug}`} className="card card-hover p-4">
               <p className="text-xs text-slate-400">← Předchozí</p>
@@ -71,6 +84,8 @@ export default async function ArticlePage({ params }: Props) {
             </Link>
           )}
         </div>
+
+        <RelatedArticles articles={related} />
       </div>
 
       <aside className="hidden xl:block">

@@ -1,5 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
-import type { Article, ArticleWithCategory, Category, CategoryWithArticles, SiteSettings } from '@/types/database'
+import type { Article, ArticleWithCategory, Category, CategoryWithArticles, SiteSettings, Tag } from '@/types/database'
 
 export async function getSettings(): Promise<SiteSettings> {
   const supabase = createClient()
@@ -91,7 +91,71 @@ export async function getArticle(categorySlug: string, articleSlug: string) {
     .single()
 
   if (!data) return null
-  return { article: data as Article, category }
+
+  const { data: tagRows } = await supabase
+    .from('article_tags')
+    .select('tags(id, name, slug)')
+    .eq('article_id', data.id)
+
+  const tags = (tagRows ?? []).map((r: any) => r.tags).filter(Boolean)
+
+  return { article: data as Article, category, tags: tags as Tag[] }
+}
+
+export async function getRelatedArticles(articleId: string, categoryId: string, tagIds: string[], limit = 4) {
+  const supabase = createClient()
+
+  const { data: sameCategory } = await supabase
+    .from('articles')
+    .select('*, categories(id, name, slug)')
+    .eq('category_id', categoryId)
+    .eq('published', true)
+    .neq('id', articleId)
+    .order('sort_order', { ascending: true })
+    .limit(limit)
+
+  const results: ArticleWithCategory[] = [...(sameCategory ?? [])]
+
+  if (results.length < limit && tagIds.length > 0) {
+    const { data: tagMatches } = await supabase
+      .from('article_tags')
+      .select('articles(*, categories(id, name, slug))')
+      .in('tag_id', tagIds)
+
+    for (const row of tagMatches ?? []) {
+      const article = (row as any).articles
+      if (!article || article.id === articleId) continue
+      if (!article.published) continue
+      if (results.some((r) => r.id === article.id)) continue
+      results.push(article)
+      if (results.length >= limit) break
+    }
+  }
+
+  return results.slice(0, limit)
+}
+
+export async function getTagBySlug(slug: string) {
+  const supabase = createClient()
+  const { data } = await supabase.from('tags').select('*').eq('slug', slug).single()
+  return data as Tag | null
+}
+
+export async function getArticlesByTag(tagSlug: string) {
+  const supabase = createClient()
+  const tag = await getTagBySlug(tagSlug)
+  if (!tag) return { tag: null, articles: [] as ArticleWithCategory[] }
+
+  const { data } = await supabase
+    .from('article_tags')
+    .select('articles(*, categories(id, name, slug))')
+    .eq('tag_id', tag.id)
+
+  const articles = (data ?? [])
+    .map((r: any) => r.articles)
+    .filter((a: any) => a && a.published)
+
+  return { tag, articles: articles as ArticleWithCategory[] }
 }
 
 export async function getAdjacentArticles(categoryId: string, sortOrder: number) {

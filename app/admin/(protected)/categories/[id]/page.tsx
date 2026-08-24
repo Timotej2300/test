@@ -5,8 +5,9 @@ import { Breadcrumbs } from '@/components/breadcrumbs'
 import { CategoryForm } from '@/components/admin/category-form'
 import { DeleteButton } from '@/components/admin/delete-button'
 import { PublishToggle } from '@/components/admin/publish-toggle'
+import { CollapsibleReorder } from '@/components/admin/collapsible-reorder'
 import { updateCategory, deleteCategory } from '@/lib/actions/categories'
-import { deleteArticle, togglePublish } from '@/lib/actions/articles'
+import { deleteArticle, togglePublish, reorderArticles } from '@/lib/actions/articles'
 
 export default async function CategoryDetailPage({ params }: { params: { id: string } }) {
   const supabase = createClient()
@@ -34,6 +35,11 @@ export default async function CategoryDetailPage({ params }: { params: { id: str
               + Přidat článek
             </Link>
           </div>
+
+          <CollapsibleReorder
+            items={(articles ?? []).map((a) => ({ id: a.id, label: a.title }))}
+            action={reorderArticles}
+          />
 
           <div className="card overflow-x-auto">
             <table className="w-full text-sm">

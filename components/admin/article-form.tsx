@@ -3,6 +3,8 @@
 import { useRef, useState } from 'react'
 import type { Article, Category } from '@/types/database'
 import { ArticleContent } from '@/components/article-content'
+import { isRedirectError } from '@/lib/is-redirect-error'
+import { ImageUpload } from '@/components/admin/image-upload'
 
 const toolbarItems: { label: string; before: string; after?: string; block?: boolean }[] = [
   { label: 'H2', before: '## ' },
@@ -22,11 +24,13 @@ export function ArticleForm({
   article,
   categories,
   defaultCategoryId,
+  defaultTags = '',
   action
 }: {
   article?: Article
   categories: Category[]
   defaultCategoryId?: string
+  defaultTags?: string
   action: (formData: FormData) => Promise<void>
 }) {
   const [content, setContent] = useState(article?.content ?? '')
@@ -56,6 +60,7 @@ export function ArticleForm({
     try {
       await action(formData)
     } catch (e: any) {
+      if (isRedirectError(e)) throw e
       setError(e.message || 'Něco se pokazilo')
     } finally {
       setPending(false)
@@ -108,9 +113,11 @@ export function ArticleForm({
       </div>
 
       <div>
-        <label className="mb-1.5 block text-sm font-medium text-slate-600 dark:text-slate-300">Obrázek (URL)</label>
-        <input name="image" defaultValue={article?.image ?? ''} className="input" placeholder="https://..." />
+        <label className="mb-1.5 block text-sm font-medium text-slate-600 dark:text-slate-300">Tagy</label>
+        <input name="tags" defaultValue={defaultTags} className="input" placeholder="pvp, obchod, začátečník (odděl čárkou)" />
       </div>
+
+      <ImageUpload name="image" defaultValue={article?.image ?? ''} />
 
       <div>
         <div className="mb-1.5 flex items-center justify-between">

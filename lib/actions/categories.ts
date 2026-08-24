@@ -96,3 +96,13 @@ export async function toggleCategoryVisibility(id: string, visible: boolean) {
   revalidatePath('/admin/categories')
   revalidatePath('/')
 }
+
+export async function reorderCategories(orderedIds: string[]) {
+  await requireAdmin()
+  const supabase = createClient()
+  await Promise.all(
+    orderedIds.map((id, index) => supabase.from('categories').update({ sort_order: index }).eq('id', id))
+  )
+  revalidatePath('/admin/categories')
+  revalidatePath('/')
+}

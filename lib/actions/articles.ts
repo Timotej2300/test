@@ -17,6 +17,37 @@ async function logAction(action: string, entityId: string | null) {
   })
 }
 
+async function syncArticleTags(articleId: string, rawTags: string) {
+  const supabase = createClient()
+  const names = Array.from(
+    new Set(
+      rawTags
+        .split(',')
+        .map((t) => t.trim())
+        .filter(Boolean)
+    )
+  )
+
+  await supabase.from('article_tags').delete().eq('article_id', articleId)
+  if (names.length === 0) return
+
+  const tagIds: string[] = []
+  for (const name of names) {
+    const slug = slugify(name)
+    const { data: existing } = await supabase.from('tags').select('id').eq('slug', slug).maybeSingle()
+    if (existing) {
+      tagIds.push(existing.id)
+    } else {
+      const { data: created, error } = await supabase.from('tags').insert({ name, slug }).select('id').single()
+      if (!error && created) tagIds.push(created.id)
+    }
+  }
+
+  if (tagIds.length > 0) {
+    await supabase.from('article_tags').insert(tagIds.map((tagId) => ({ article_id: articleId, tag_id: tagId })))
+  }
+}
+
 export async function createArticle(formData: FormData) {
   const { user } = await requireAdmin()
   const supabase = createClient()
@@ -45,6 +76,7 @@ export async function createArticle(formData: FormData) {
 
   if (error) throw new Error(error.message)
 
+  await syncArticleTags(data.id, String(formData.get('tags') || ''))
   await logAction('create', data.id)
   revalidatePath('/admin/articles')
   revalidatePath('/')
@@ -52,8 +84,14 @@ export async function createArticle(formData: FormData) {
 }
 
 export async function updateArticle(id: string, formData: FormData) {
-  await requireAdmin()
+  const { user } = await requireAdmin()
   const supabase = createClient()
+
+  const { data: current } = await supabase
+    .from('articles')
+    .select('title, description, content')
+    .eq('id', id)
+    .single()
 
   const title = String(formData.get('title') || '').trim()
   const slug = slugify(String(formData.get('slug') || title))
@@ -75,6 +113,17 @@ export async function updateArticle(id: string, formData: FormData) {
 
   if (error) throw new Error(error.message)
 
+  if (current) {
+    await supabase.from('article_revisions').insert({
+      article_id: id,
+      title: current.title,
+      description: current.description,
+      content: current.content,
+      edited_by: user.id
+    })
+  }
+
+  await syncArticleTags(id, String(formData.get('tags') || ''))
   await logAction('update', id)
   revalidatePath('/admin/articles')
   revalidatePath(`/admin/articles/${id}`)
@@ -99,5 +148,59 @@ export async function togglePublish(id: string, published: boolean) {
   if (error) throw new Error(error.message)
   await logAction(published ? 'publish' : 'unpublish', id)
   revalidatePath('/admin/articles')
+  revalidatePath('/')
+}
+
+export async function reorderArticles(orderedIds: string[]) {
+  await requireAdmin()
+  const supabase = createClient()
+  await Promise.all(
+    orderedIds.map((id, index) => supabase.from('articles').update({ sort_order: index }).eq('id', id))
+  )
+  revalidatePath('/admin/categories')
+  revalidatePath('/')
+}
+
+export async function restoreArticleRevision(articleId: string, revisionId: string) {
+  const { user } = await requireAdmin()
+  const supabase = createClient()
+
+  const { data: revision } = await supabase
+    .from('article_revisions')
+    .select('title, description, content')
+    .eq('id', revisionId)
+    .single()
+
+  if (!revision) throw new Error('Verze nebyla nalezena')
+
+  const { data: current } = await supabase
+    .from('articles')
+    .select('title, description, content')
+    .eq('id', articleId)
+    .single()
+
+  if (current) {
+    await supabase.from('article_revisions').insert({
+      article_id: articleId,
+      title: current.title,
+      description: current.description,
+      content: current.content,
+      edited_by: user.id
+    })
+  }
+
+  const { error } = await supabase
+    .from('articles')
+    .update({
+      title: revision.title,
+      description: revision.description,
+      content: revision.content
+    })
+    .eq('id', articleId)
+
+  if (error) throw new Error(error.message)
+
+  await logAction('restore_revision', articleId)
+  revalidatePath(`/admin/articles/${articleId}`)
   revalidatePath('/')
 }

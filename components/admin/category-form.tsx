@@ -2,6 +2,8 @@
 
 import { useState } from 'react'
 import type { Category } from '@/types/database'
+import { isRedirectError } from '@/lib/is-redirect-error'
+import { ImageUpload } from '@/components/admin/image-upload'
 
 export function CategoryForm({
   category,
@@ -19,6 +21,7 @@ export function CategoryForm({
     try {
       await action(formData)
     } catch (e: any) {
+      if (isRedirectError(e)) throw e
       setError(e.message || 'Něco se pokazilo')
     } finally {
       setPending(false)
@@ -54,14 +57,14 @@ export function CategoryForm({
           <label className="mb-1.5 block text-sm font-medium text-slate-600 dark:text-slate-300">Ikona (emoji)</label>
           <input name="icon" defaultValue={category?.icon ?? ''} className="input" placeholder="💬" />
         </div>
-        <div>
-          <label className="mb-1.5 block text-sm font-medium text-slate-600 dark:text-slate-300">Obrázek (URL)</label>
-          <input name="image" defaultValue={category?.image ?? ''} className="input" placeholder="https://..." />
+        <div className="sm:col-span-2">
+          <ImageUpload name="image" defaultValue={category?.image ?? ''} />
         </div>
-        <div>
-          <label className="mb-1.5 block text-sm font-medium text-slate-600 dark:text-slate-300">Pořadí</label>
-          <input name="sort_order" type="number" defaultValue={category?.sort_order ?? 0} className="input" />
-        </div>
+      </div>
+
+      <div>
+        <label className="mb-1.5 block text-sm font-medium text-slate-600 dark:text-slate-300">Pořadí</label>
+        <input name="sort_order" type="number" defaultValue={category?.sort_order ?? 0} className="input" />
       </div>
 
       <label className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">

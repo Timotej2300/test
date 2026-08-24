@@ -25,8 +25,28 @@ export interface Article {
   author_id: string | null
   published: boolean
   sort_order: number
+  helpful_yes: number
+  helpful_no: number
   created_at: string
   updated_at: string
+}
+
+export interface Tag {
+  id: string
+  name: string
+  slug: string
+  created_at: string
+}
+
+export interface ArticleRevision {
+  id: string
+  article_id: string
+  title: string
+  description: string | null
+  content: string
+  edited_by: string | null
+  created_at: string
+  profiles?: { email: string } | null
 }
 
 export interface ArticleWithCategory extends Article {
