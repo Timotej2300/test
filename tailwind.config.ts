@@ -10,23 +10,23 @@ const config: Config = {
     extend: {
       colors: {
         aqua: {
-          50: '#effcfd',
-          100: '#d6f7fa',
-          200: '#aeeef5',
-          300: '#78e0eb',
-          400: '#3cc9da',
-          500: '#1aa9bf',
-          600: '#15879e',
-          700: '#186c80',
-          800: '#1b5769',
-          900: '#1a4959',
-          950: '#0f2f38'
+          50: '#eaf7ff',
+          100: '#d2edff',
+          200: '#a4dbff',
+          300: '#6fc4ff',
+          400: '#3aa8ff',
+          500: '#1c8bf5',
+          600: '#0f6bd6',
+          700: '#1054a8',
+          800: '#14458a',
+          900: '#153a6e',
+          950: '#0d2244'
         },
         surface: {
-          light: '#f6f9fa',
+          light: '#f4f7fb',
           card: '#ffffff',
-          dark: '#0b1416',
-          darkcard: '#101c1f'
+          dark: '#070a12',
+          darkcard: '#0d1220'
         }
       },
       fontFamily: {
@@ -34,7 +34,8 @@ const config: Config = {
         mono: ['var(--font-mono)']
       },
       backgroundImage: {
-        'ore-glow': 'radial-gradient(circle at top left, rgba(60,201,218,0.18), transparent 55%)'
+        'ore-glow': 'radial-gradient(circle at top left, rgba(58,168,255,0.22), transparent 55%)',
+        'nc-glow': 'radial-gradient(ellipse 60% 50% at 50% 0%, rgba(58,168,255,0.16), transparent 70%)'
       },
       borderRadius: {
         xl2: '1.1rem'

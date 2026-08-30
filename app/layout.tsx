@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     description: settings.seo_description || settings.description || undefined,
     metadataBase: settings.website_url ? new URL(settings.website_url) : undefined,
-    icons: settings.favicon_url ? [{ url: settings.favicon_url }] : undefined,
+    icons: [{ url: settings.favicon_url || '/logo.png' }],
     openGraph: {
       title: settings.seo_title || settings.site_name,
       description: settings.seo_description || settings.description || undefined,

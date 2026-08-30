@@ -5,7 +5,7 @@ export function CategoryCard({ category, articleCount }: { category: Category; a
   return (
     <Link href={`/wiki/${category.slug}`} className="card card-hover flex flex-col gap-3 p-5">
       <div className="flex items-center gap-3">
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-aqua-50 text-xl dark:bg-aqua-900/30">
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-aqua-50 text-xl dark:bg-gradient-to-br dark:from-aqua-500/25 dark:to-aqua-600/10 dark:ring-1 dark:ring-inset dark:ring-aqua-500/25">
           {category.icon || '📁'}
         </span>
         <div className="min-w-0">

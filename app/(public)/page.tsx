@@ -17,11 +17,11 @@ export default async function HomePage() {
 
   return (
     <div className="flex flex-col gap-16">
-      <section className="crafting-grid relative overflow-hidden rounded-2xl border border-aqua-100 bg-gradient-to-b from-aqua-50/60 to-transparent px-6 py-14 text-center dark:border-aqua-900/40 dark:from-aqua-950/20 sm:px-10">
-        <p className="mb-3 text-sm font-medium uppercase tracking-widest text-aqua-600 dark:text-aqua-400">
+      <section className="crafting-grid nc-glow relative overflow-hidden rounded-2xl border border-aqua-100 bg-gradient-to-b from-aqua-50/60 to-transparent px-6 py-16 text-center dark:border-white/[0.06] dark:from-transparent sm:px-10">
+        <p className="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-aqua-600 dark:text-aqua-400">
           Znalostní báze serveru
         </p>
-        <h1 className="mx-auto max-w-2xl text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
+        <h1 className="mx-auto max-w-2xl text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-5xl">
           {settings.site_name}
         </h1>
         <p className="mx-auto mt-3 max-w-xl text-slate-600 dark:text-slate-300">

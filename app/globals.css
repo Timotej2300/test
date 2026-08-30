@@ -18,6 +18,10 @@ body {
 
 html.dark body {
   @apply bg-surface-dark text-slate-100;
+  background-image:
+    radial-gradient(ellipse 70% 40% at 15% 0%, rgba(58,168,255,0.10), transparent 60%),
+    radial-gradient(ellipse 60% 40% at 100% 15%, rgba(58,168,255,0.06), transparent 60%);
+  background-attachment: fixed;
 }
 
 .card {
@@ -25,7 +29,8 @@ html.dark body {
 }
 
 html.dark .card {
-  @apply bg-surface-darkcard border-white/10;
+  @apply bg-surface-darkcard/90 border-white/10 shadow-none;
+  backdrop-filter: blur(6px);
 }
 
 .card-hover {
@@ -33,11 +38,13 @@ html.dark .card {
 }
 
 html.dark .card-hover:hover {
-  @apply border-aqua-600/60;
+  @apply border-aqua-500/50;
+  box-shadow: 0 0 0 1px rgba(58,168,255,0.15), 0 10px 30px -10px rgba(58,168,255,0.25);
 }
 
 .btn-primary {
-  @apply inline-flex items-center justify-center gap-2 rounded-lg bg-gradient-to-br from-aqua-500 to-aqua-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-all hover:from-aqua-400 hover:to-aqua-500 hover:shadow-md active:scale-[.98];
+  @apply inline-flex items-center justify-center gap-2 rounded-lg bg-gradient-to-b from-aqua-400 to-aqua-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:from-aqua-300 hover:to-aqua-500 hover:shadow-md active:scale-[.98];
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.15) inset, 0 4px 14px -4px rgba(28,139,245,0.55);
 }
 
 .btn-secondary {
@@ -45,7 +52,7 @@ html.dark .card-hover:hover {
 }
 
 html.dark .btn-secondary {
-  @apply border-white/15 bg-white/5 text-slate-200 hover:border-aqua-500 hover:text-aqua-300;
+  @apply border-white/10 bg-white/5 text-slate-200 hover:border-aqua-500/60 hover:bg-white/10 hover:text-aqua-300;
 }
 
 .input {
@@ -53,7 +60,7 @@ html.dark .btn-secondary {
 }
 
 html.dark .input {
-  @apply border-white/15 bg-white/5 text-slate-100 placeholder:text-slate-500 focus:border-aqua-500 focus:ring-aqua-900;
+  @apply border-white/10 bg-white/5 text-slate-100 placeholder:text-slate-500 focus:border-aqua-500 focus:ring-aqua-900;
 }
 
 .mc-command {
@@ -61,14 +68,71 @@ html.dark .input {
 }
 
 html.dark .mc-command {
-  @apply border-aqua-800/60 bg-aqua-950/40 text-aqua-300;
+  @apply border-aqua-500/25 bg-aqua-500/10 text-aqua-200;
 }
 
 .crafting-grid {
   background-image:
-    linear-gradient(rgba(60,201,218,0.16) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(60,201,218,0.16) 1px, transparent 1px);
+    linear-gradient(rgba(58,168,255,0.14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(58,168,255,0.14) 1px, transparent 1px);
   background-size: 34px 34px;
+}
+
+/* --- Sidebar pill navigation (BlackMC-style) --- */
+.nc-nav-group {
+  @apply mb-1 mt-5 px-3 text-[11px] font-semibold uppercase tracking-widest text-slate-400/80 first:mt-1;
+}
+
+html.dark .nc-nav-group {
+  @apply text-slate-500;
+}
+
+.nc-nav-item {
+  @apply flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors;
+}
+
+.nc-nav-item:hover {
+  @apply bg-slate-100 text-slate-900;
+}
+
+html.dark .nc-nav-item {
+  @apply text-slate-300;
+}
+
+html.dark .nc-nav-item:hover {
+  @apply bg-white/[0.06] text-white;
+}
+
+.nc-nav-item.active {
+  @apply bg-aqua-50 text-aqua-700;
+}
+
+html.dark .nc-nav-item.active {
+  @apply bg-gradient-to-b from-aqua-500/25 to-aqua-600/10 text-aqua-200 ring-1 ring-inset ring-aqua-500/30;
+}
+
+/* --- Header pill nav links --- */
+.nc-topnav-link {
+  @apply rounded-full px-3.5 py-1.5 text-sm font-medium text-slate-300 transition-colors hover:bg-white/[0.06] hover:text-white;
+}
+
+.nc-topnav-link.active {
+  @apply bg-white/[0.08] text-white ring-1 ring-inset ring-white/10;
+}
+
+.nc-pulse-dot {
+  @apply relative inline-flex h-2 w-2 rounded-full bg-emerald-400;
+}
+
+.nc-pulse-dot::after {
+  content: '';
+  @apply absolute inset-0 rounded-full bg-emerald-400;
+  animation: nc-pulse 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes nc-pulse {
+  0% { transform: scale(1); opacity: 0.7; }
+  75%, 100% { transform: scale(2.4); opacity: 0; }
 }
 
 .prose-wiki {
@@ -111,12 +175,16 @@ html.dark .prose-wiki h3 {
   @apply text-aqua-600 underline decoration-aqua-300 underline-offset-2 hover:text-aqua-700;
 }
 
+html.dark .prose-wiki a {
+  @apply text-aqua-300 decoration-aqua-500/50 hover:text-aqua-200;
+}
+
 .prose-wiki blockquote {
   @apply border-l-4 border-aqua-400 bg-aqua-50/60 px-4 py-2 italic text-slate-600 rounded-r-lg;
 }
 
 html.dark .prose-wiki blockquote {
-  @apply bg-aqua-950/30 text-slate-400;
+  @apply border-aqua-500/50 bg-aqua-500/[0.06] text-slate-400;
 }
 
 .prose-wiki code:not(.mc-command code) {
@@ -157,4 +225,8 @@ html.dark .prose-wiki td {
 
 .scrollbar-thin::-webkit-scrollbar-thumb {
   @apply rounded-full bg-aqua-300/60;
+}
+
+html.dark .scrollbar-thin::-webkit-scrollbar-thumb {
+  @apply bg-aqua-500/30;
 }
